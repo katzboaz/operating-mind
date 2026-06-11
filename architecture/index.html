@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operating Mind — Technical Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070B12; --ink-2:#0C1220; --ink-3:#111A2C;
+  --line:rgba(232,228,216,.10); --line-2:rgba(232,228,216,.18);
+  --paper:#E8E4D8; --paper-dim:rgba(232,228,216,.62); --paper-faint:rgba(232,228,216,.38);
+  --amber:#F5A524; --cyan:#5BD0C8; --violet:#9D8CFF; --green:#7FC97F; --rose:#E86A6A;
+  --serif:'Fraunces',serif; --mono:'IBM Plex Mono',monospace; --sans:'Instrument Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:15px;line-height:1.55;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+::selection{background:var(--amber);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.mono{font-family:var(--mono)}
+header{border-bottom:1px solid var(--line);background:rgba(7,11,18,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:60}
+header .wrap{max-width:1480px;margin:0 auto;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.logo{font-family:var(--serif);font-weight:500;font-size:17px;display:flex;align-items:center;gap:9px}
+.logo .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pulse 3s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hlinks{display:flex;gap:22px;font-size:13px;color:var(--paper-dim)}
+.hlinks a:hover{color:var(--paper)}
+.page{max-width:1480px;margin:0 auto;padding:38px 28px 90px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--amber);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--amber)}
+h1{font-family:var(--serif);font-weight:300;font-size:34px;letter-spacing:-.01em}
+h1 em{font-style:italic;color:var(--amber);font-weight:400}
+.sub{color:var(--paper-dim);margin-top:10px;max-width:680px;font-size:15px}
+.toolbar{display:flex;gap:12px;margin:26px 0 22px;flex-wrap:wrap;align-items:center}
+.chip{font-family:var(--mono);font-size:12px;padding:9px 18px;border:1px solid var(--line-2);border-radius:2px;transition:all .2s}
+.chip:hover{border-color:var(--amber);color:var(--amber)}
+.chip.solid{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:500}
+.chip.solid:hover{background:#ffbe4d}
+.chip.active{border-color:var(--cyan);color:var(--cyan)}
+.hint{font-family:var(--mono);font-size:11px;color:var(--paper-faint)}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:22px;align-items:start}
+/* ===== DIAGRAM ===== */
+#diagram{position:relative;border:1px solid var(--line-2);border-radius:5px;background:var(--ink-2);padding:22px;overflow:hidden}
+#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.plane{position:relative;border:1px dashed var(--line-2);border-radius:4px;padding:38px 16px 16px;margin-bottom:16px;z-index:2}
+.plane:last-child{margin-bottom:0}
+.plane-label{position:absolute;top:10px;left:16px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--paper-faint)}
+.plane-label b{color:var(--pc);font-weight:500;margin-right:8px}
+.plane-side{position:absolute;top:10px;right:16px;font-family:var(--mono);font-size:9.5px;color:var(--paper-faint);letter-spacing:.06em}
+.row{display:grid;gap:10px}
+.node{position:relative;border:1px solid var(--line-2);border-radius:3px;background:var(--ink);padding:13px 14px;text-align:left;transition:all .2s;min-height:74px;z-index:2;width:100%}
+.node:hover{border-color:var(--pc);transform:translateY(-2px)}
+.node.sel{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 8px 28px rgba(0,0,0,.45);background:var(--ink-3)}
+.node .nm{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.node .nm::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--pc);flex-shrink:0}
+.node .ds{font-size:11px;color:var(--paper-dim);margin-top:4px;line-height:1.45}
+.node .tg{font-family:var(--mono);font-size:9px;color:var(--paper-faint);margin-top:7px;letter-spacing:.05em}
+.node.lit{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber),0 0 24px rgba(245,165,36,.25);background:var(--ink-3)}
+.node.lit .nm::before{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.node.dim{opacity:.32}
+/* ===== DETAIL PANEL ===== */
+#panel{border:1px solid var(--line-2);border-radius:5px;background:var(--ink-2);padding:24px;position:sticky;top:84px;min-height:420px}
+#panel .pk{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px;color:var(--paper-faint)}
+#panel h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.2;margin-bottom:10px}
+#panel .desc{font-size:13.5px;color:var(--paper-dim)}
+.psec{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.psec .t{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--paper-faint);text-transform:uppercase;margin-bottom:8px}
+.psec ul{list-style:none;display:flex;flex-direction:column;gap:7px;font-size:12.5px;color:var(--paper-dim)}
+.psec li::before{content:"—";color:var(--amber);margin-right:8px}
+.stack-tags{display:flex;flex-wrap:wrap;gap:6px}
+.stack-tags span{font-family:var(--mono);font-size:10px;padding:4px 9px;border:1px solid var(--line-2);border-radius:2px;color:var(--paper-dim)}
+.flowline{display:flex;gap:10px;font-size:12px;color:var(--paper-dim);padding:6px 0;align-items:baseline}
+.flowline .dir{font-family:var(--mono);font-size:9.5px;flex-shrink:0;width:34px}
+.flowline .dir.in{color:var(--green)}.flowline .dir.out{color:var(--cyan)}
+/* trace narration */
+#trace-bar{display:none;border:1px solid var(--amber);border-radius:3px;background:linear-gradient(90deg,rgba(245,165,36,.08),transparent);padding:13px 18px;margin-bottom:18px;font-size:13px;color:var(--paper-dim);animation:tin .4s}
+#trace-bar b{color:var(--amber)}
+#trace-bar .step-mono{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--amber);margin-bottom:4px}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}#panel{position:static}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="logo" href="../site/index.html"><span class="dot"></span>Operating&nbsp;Mind</a>
+  <div class="hlinks"><a href="../site/index.html">Marketing site</a><a href="../app/index.html">Product demo</a><span style="color:var(--amber)">Architecture</span></div>
+</div></header>
+
+<div class="page">
+  <div class="kicker">Reference Architecture · v1</div>
+  <h1>How a company learns to <em>think.</em></h1>
+  <p class="sub">Five planes, click any component to inspect its responsibilities, stack, and data flows — or trace the EMEA pipeline anomaly end-to-end through the system.</p>
+
+  <div class="toolbar">
+    <button class="chip solid" id="trace-btn">▶ Trace a signal through the stack</button>
+    <button class="chip" id="reset-btn">Reset</button>
+    <span class="hint" id="hint">CLICK ANY COMPONENT TO INSPECT IT</span>
+  </div>
+
+  <div id="trace-bar"></div>
+
+  <div class="layout">
+    <div id="diagram"><svg id="wires"></svg></div>
+    <div id="panel"></div>
+  </div>
+</div>
+
+<script>
+/* ================= ARCHITECTURE DATA ================= */
+const PLANES = [
+  { id:'exp', label:'L5 · EXPERIENCE PLANE', side:'HUMANS AT THE EDGE', color:'var(--paper)', cols:4, nodes:[
+    { id:'webapp', nm:'Web App', ds:'Briefings, domain dashboards, constitution console.', tg:'REACT · SSR', detail:{
+      role:'The primary surface. Renders Tuesday-morning briefings, domain model views, and the Operating Mind console. Personalization is resolved server-side against the PI service before first paint.',
+      resp:['Per-user briefing rendering','Domain dashboards & conflict ledger','Constitution authoring & ratification UI'],
+      stack:['React','TypeScript','SSR (Next-class)','WebSocket client'],
+      flows:[['in','Context Packages & briefings from PI Service'],['in','Live deliberation events via Event Gateway'],['out','Human decisions & ratifications to Decision Ledger']] }},
+    { id:'table', nm:'Mixed Table (RTC)', ds:'Real-time human+model collaboration room.', tg:'WEBRTC · CRDT', detail:{
+      role:'A real-time room where humans and model participants share one session. Models join as first-class participants through the Agent Runtime; every contribution is attributed and ledgered.',
+      resp:['Convene on Operating Mind escalation','Seat humans + model participants','Capture the judgment & its rationale'],
+      stack:['WebSocket/WebRTC','CRDT shared state','Presence service'],
+      flows:[['in','Escalation + Context Packages'],['out','Recorded judgment to Decision Ledger'],['out','Propagation directives to Domain Models']] }},
+    { id:'notify', nm:'Notification Mesh', ds:'Toasts, email, Slack/Teams — judgment-aware routing.', tg:'PUSH · DIGEST', detail:{
+      role:'Routes model output to humans with severity discipline: ambient signals batch into digests; constitutional escalations interrupt. The PI service decides per-person what is signal vs. noise.',
+      resp:['Severity-tiered delivery','Channel adapters (Slack, Teams, email, mobile)','Quiet-hours & attention budgets'],
+      stack:['Event consumers','Slack/Teams APIs','APNs/FCM'],
+      flows:[['in','Scored events from Operating Mind'],['in','Per-user attention policy from PI'],['out','Read/ack telemetry back to PI']] }},
+    { id:'api', nm:'Public API & Webhooks', ds:'Embed intelligence into customer systems.', tg:'GRAPHQL · REST', detail:{
+      role:'Lets customers pull domain-model state into their own tools and subscribe to deliberation outcomes — the OS is infrastructure, not a destination.',
+      resp:['Read APIs over world state & ledger','Webhook subscriptions on escalations','Rate limiting & tenant isolation'],
+      stack:['GraphQL','REST','mTLS','OAuth2'],
+      flows:[['in','Queries from customer systems'],['out','Escalation & decision webhooks']] }},
+  ]},
+  { id:'intel', label:'L4 · INTELLIGENCE PLANE', side:'WHERE THE COMPANY THINKS', color:'var(--amber)', cols:4, nodes:[
+    { id:'pi', nm:'Personal Intelligence Service', ds:'Per-employee compounding model; portable by design.', tg:'PER-USER MEMORY · EXPORTABLE', detail:{
+      role:'One instance per employee. Learns how that person decides, writes, and weighs trade-offs from ledgered interactions — never raw surveillance. Constitutionally owned by the person: exportable, revocable, separated from company data.',
+      resp:['Decision-style modeling & calibration','Context Package generation per meeting','Briefing synthesis ("Tuesday Morning")','Portable export (Article V)'],
+      stack:['LLM + per-user memory store','Preference learning','Encrypted per-user namespace'],
+      flows:[['in','Domain model outputs, calendar, ledger'],['out','Briefings & Context Packages to surfaces'],['out','Attention policy to Notification Mesh']] }},
+    { id:'delib', nm:'Deliberation Engine', ds:'Multi-agent debate: challenge, evidence, revision.', tg:'ORCHESTRATOR · HYPOTHESIS LEDGER', detail:{
+      role:'The orchestrator that turns four specialist models into one argument. Runs structured debate protocols (claim → challenge → evidence → revision), maintains the hypothesis ledger with confidence scores, and computes cross-domain tension.',
+      resp:['Debate protocol & turn scheduling','Hypothesis ledger w/ confidence tracking','Cross-domain tension scoring','Full reasoning-trace persistence'],
+      stack:['Agent orchestration runtime','Claude-class frontier LLMs','Structured argumentation schema'],
+      flows:[['in','Signals & hypotheses from Domain Models'],['out','Tension scores to Operating Mind'],['out','Live debate stream to Event Gateway']] }},
+    { id:'om', nm:'Operating Mind (Constitution Engine)', ds:'Goals, values, thresholds. Escalates; never overrules.', tg:'POLICY-AS-CODE · ESCALATION', detail:{
+      role:'The constitutional layer. The ratified constitution compiles to executable policy; every deliberation outcome is evaluated against it. Above threshold, it convenes a Mixed Table and generates the judgment question — it decides what needs humans, not what humans should decide.',
+      resp:['Constitution compilation (articles → policy)','Conflict magnitude scoring vs. thresholds','Mixed Table convening & seat selection','Decision propagation after judgment'],
+      stack:['Policy-as-code engine','Constrained LLM evaluation','Decision Ledger (append-only)'],
+      flows:[['in','Tension scores from Deliberation Engine'],['out','Escalations to Mixed Table & Notification Mesh'],['out','Propagation directives to all Domain Models']] }},
+    { id:'agents', nm:'Agent Runtime & Model Gateway', ds:'Sandboxed tool-use; one audited door to LLMs.', tg:'GUARDRAILS · EVALS', detail:{
+      role:'Shared substrate for everything model-shaped. All LLM calls pass one gateway: prompt/response logging, PII redaction, injection screening, cost metering, and continuous evals that score deliberation quality against ledgered outcomes.',
+      resp:['Sandboxed tool execution','Model routing & failover (multi-vendor)','Guardrails: redaction, injection defense','Eval harness on reasoning traces'],
+      stack:['LLM gateway','Container sandboxing','Eval pipelines','Token/cost metering'],
+      flows:[['in','All model calls from intelligence plane'],['out','Audited completions + traces to Observability']] }},
+  ]},
+  { id:'domain', label:'L3 · DOMAIN MODEL PLANE', side:'FOUR CHAMBERS · EACH WITH A HUMAN COMPANION', color:'var(--cyan)', cols:4, nodes:[
+    { id:'dm-rev', nm:'Revenue Model', ds:'Pipeline, forecast, pacing. Companion: CRO.', tg:'CRM · BILLING SIGNALS', detail:{
+      role:'A continuously-running specialist service: domain memory + anomaly detectors + an LLM reasoning head fluent in pipeline mechanics. Emits hypotheses, defends them in deliberation, restates forecasts after decisions.',
+      resp:['Velocity & conversion anomaly detection','Forecast maintenance & restatement','Hypothesis generation w/ evidence'],
+      stack:['Stream processors','Time-series anomaly models','Domain-tuned LLM head'],
+      flows:[['in','CRM, billing, quota events from Data Plane'],['out','Hypotheses to Deliberation Engine']] }},
+    { id:'dm-cust', nm:'Customer Model', ds:'Health, churn-risk, renewals. Companion: VP CX.', tg:'CS · NPS · USAGE', detail:{
+      role:'Maintains per-account understanding of customer reality — health trajectories, cohort behavior, renewal exposure. The chamber most likely to challenge a revenue narrative with lived customer evidence.',
+      resp:['Account health & cohort overlap analysis','Renewal risk projection (ARR-weighted)','Verbatim/NPS theme tracking'],
+      stack:['Cohort engines','Survival models','Embedding search over verbatims'],
+      flows:[['in','Support, NPS, usage, contract events'],['out','Challenges & evidence to Deliberation Engine']] }},
+    { id:'dm-prod', nm:'Product Model', ds:'Telemetry, activation, quality. Companion: CPO.', tg:'EVENTS · RELEASES', detail:{
+      role:'Reads product telemetry against release history. Correlates experience defects with business signals from other chambers — the model that knows v4.2 shipped the defect.',
+      resp:['Activation funnel & drop-off detection','Release-to-impact correlation','Roadmap re-sequencing after decisions'],
+      stack:['Event analytics','Causal correlation models','Feature-flag & release feeds'],
+      flows:[['in','Telemetry & release events'],['out','Evidence & correlations to Deliberation Engine']] }},
+    { id:'dm-ppl', nm:'People Model', ds:'Capacity, load, attrition. Companion: CHRO.', tg:'HRIS · STRICT PRIVACY', detail:{
+      role:'Models organizational capacity as a constitutional constraint (Article III). Runs under the strictest privacy tier: aggregate-only reasoning, no individual surveillance, differential access to raw HR data.',
+      resp:['Team load & capacity projection','Hiring pipeline & attrition risk (aggregate)','Constitutional capacity checks on plans'],
+      stack:['Aggregation-only pipelines','k-anonymity enforcement','HRIS connectors'],
+      flows:[['in','HRIS, ticketing load, hiring events'],['out','Capacity constraints to Deliberation & OM']] }},
+  ]},
+  { id:'data', label:'L2 · DATA PLANE', side:'WORLD STATE · THE COMPANY, MACHINE-READABLE', color:'var(--violet)', cols:4, nodes:[
+    { id:'stream', nm:'Event Backbone', ds:'Everything is an event; replayable history.', tg:'KAFKA-CLASS · CDC', detail:{
+      role:'The spine. Connector output, model hypotheses, deliberation turns, escalations, and human decisions all flow as events on one backbone — which makes the company replayable: any deliberation can be re-run against historical world state.',
+      resp:['Ordered, durable event log per tenant','CDC ingestion from connectors','Replay for evals & audits'],
+      stack:['Kafka-class log','Schema registry','Exactly-once consumers'],
+      flows:[['in','All connector & system events'],['out','Streams to models, lakehouse, observability']] }},
+    { id:'graph', nm:'World-State Graph', ds:'Org ontology: accounts, teams, deals, releases — linked.', tg:'KNOWLEDGE GRAPH', detail:{
+      role:'The current state of the company as one queryable graph — the entity layer that lets a churn cohort join against an onboarding defect against a team\'s load. Domain models read it; only ledgered events mutate it.',
+      resp:['Entity resolution across systems','Cross-domain relationship queries','Point-in-time snapshots'],
+      stack:['Graph store','Entity-resolution pipeline','Temporal versioning'],
+      flows:[['in','Materialized from Event Backbone'],['out','Cross-domain joins to all models']] }},
+    { id:'lake', nm:'Lakehouse & Feature Store', ds:'History, aggregates, training sets.', tg:'COLUMNAR · ML FEATURES', detail:{
+      role:'Deep history for the statistical half of each domain model: cohort baselines, seasonality curves, anomaly thresholds, and the features behind confidence scores.',
+      resp:['Historical aggregates & baselines','Feature serving to detectors','Training data for domain heads'],
+      stack:['Lakehouse (Iceberg-class)','Feature store','Batch + streaming compute'],
+      flows:[['in','Event Backbone sink'],['out','Features & baselines to Domain Models']] }},
+    { id:'memory', nm:'Memory & Vector Store', ds:'Deliberation traces, decisions, PI memories — retrievable.', tg:'EMBEDDINGS · NAMESPACED', detail:{
+      role:'Semantic memory: every deliberation trace, decision rationale, and document is embedded and retrievable. PI memories live here in per-user encrypted namespaces — the technical seam that makes Article V (portability) real.',
+      resp:['Semantic retrieval for model reasoning','Decision-precedent search ("14 similar calls")','Per-user PI namespaces, exportable'],
+      stack:['Vector DB','Embedding pipeline','Per-namespace encryption keys'],
+      flows:[['in','Traces, decisions, documents'],['out','Retrieved context to Intelligence Plane']] }},
+  ]},
+  { id:'integ', label:'L1 · INTEGRATION & TRUST PLANE', side:'WHERE THE CUSTOMER\'S STACK MEETS THE OS', color:'var(--green)', cols:4, nodes:[
+    { id:'connect', nm:'Connector Fabric', ds:'CRM, HRIS, telemetry, finance, comms — read-only first.', tg:'150+ CONNECTORS', detail:{
+      role:'Managed connectors into the customer\'s existing stack. Migration story is encoded here: stage 1 is strictly read-only ("Observe"); write-back scopes unlock per-connector as trust is ratified in the constitution.',
+      resp:['Salesforce/HubSpot, Workday, Segment-class telemetry, NetSuite, Slack/Jira ingestion','Scope-gated write-back (later stages)','Backfill + incremental sync'],
+      stack:['Connector SDK','CDC agents','Per-source rate governors'],
+      flows:[['in','Customer systems of record'],['out','Normalized events to Event Backbone']] }},
+    { id:'identity', nm:'Identity & Tenancy', ds:'SSO/SCIM, RBAC, per-tenant isolation.', tg:'SSO · SCIM · VPC', detail:{
+      role:'Maps the customer\'s real org into the OS — people, roles, DRI assignments — and enforces hard tenant isolation. Enterprise tier deploys the full data plane into a customer VPC.',
+      resp:['SSO/SCIM provisioning','Role & DRI mapping','Single-tenant / VPC deployment mode'],
+      stack:['OIDC/SAML','SCIM','Per-tenant KMS keys'],
+      flows:[['in','IdP directory & role changes'],['out','Identity context to every plane']] }},
+    { id:'audit', nm:'Audit & Decision Ledger', ds:'Append-only: every signal, argument, judgment.', tg:'IMMUTABLE · EXPLAINABLE', detail:{
+      role:'The trust anchor. Every model contribution, escalation, and human judgment is appended with its full reasoning trace. "Why did the system say that?" is always answerable — to a regulator, a board, or the person who decided.',
+      resp:['Immutable event + reasoning ledger','Explainability queries & exports','Retention & legal-hold policies'],
+      stack:['Append-only store','Hash-chained records','SOC 2 / ISO 27001 controls'],
+      flows:[['in','Everything material from all planes'],['out','Explanations to surfaces & auditors']] }},
+    { id:'obs', nm:'Observability & Evals', ds:'Is the intelligence actually good? Measured daily.', tg:'TRACES · QUALITY SCORES', detail:{
+      role:'Watches the watchers. Beyond infra metrics, it scores intelligence quality: hypothesis hit-rate against eventual outcomes, escalation precision (were Mixed Tables worth convening?), briefing usefulness from read/act telemetry.',
+      resp:['Hypothesis accuracy scoring vs. outcomes','Escalation precision/recall tracking','Drift detection on domain models','Maturity-score computation (the 67/100)'],
+      stack:['Tracing (OTel)','Eval pipelines','Outcome-labeling jobs'],
+      flows:[['in','Traces from Agent Runtime & ledger'],['out','Quality dashboards; retraining triggers']] }},
+  ]},
+];
+
+/* The signal trace: the EMEA anomaly path */
+const TRACE = [
+  ['connect','STEP 1 · INGEST','CRM opportunity events stream in through the <b>Connector Fabric</b> — read-only CDC from Salesforce, normalized onto the backbone.'],
+  ['stream','STEP 2 · EVENT BACKBONE','Stage-change events land on the ordered log. Every downstream consumer — models, lakehouse, audit — reads the same replayable truth.'],
+  ['lake','STEP 3 · BASELINE CHECK','The <b>Feature Store</b> serves 24 months of seasonal baselines. Stage 2→3 conversion is 3.2σ below the EMEA norm — this is not noise.'],
+  ['dm-rev','STEP 4 · DETECTION','The <b>Revenue Model</b> fires an anomaly: velocity −18% WoW. It forms hypothesis #1 (seasonal) and posts it to deliberation.'],
+  ['graph','STEP 5 · CROSS-DOMAIN JOIN','The <b>World-State Graph</b> answers the question no single system could: the slowing accounts overlap 71% with the Q1 onboarding-delay cohort.'],
+  ['dm-cust','STEP 6 · CHALLENGE','The <b>Customer Model</b> challenges: health scores degraded before pipeline moved. Seasonality doesn\'t fit the evidence.'],
+  ['dm-prod','STEP 7 · ROOT CAUSE','The <b>Product Model</b> correlates: activation step-3 drop-off, r = .82, shipped in v4.2. Defect identified.'],
+  ['delib','STEP 8 · DELIBERATION','The <b>Deliberation Engine</b> runs the debate protocol: seasonal hypothesis dies, defect hypothesis reaches 91% confidence. Tension score: 0.78.'],
+  ['om','STEP 9 · CONSTITUTIONAL CHECK','The <b>Operating Mind</b> evaluates 0.78 against Article II\'s threshold (0.72). Exceeded — this is a values trade-off, not an analytical one.'],
+  ['pi','STEP 10 · CONTEXT PACKAGES','The <b>PI Service</b> generates per-person packages: Dana gets retention framing, Yael gets forecast framing — each calibrated to how they decide.'],
+  ['table','STEP 11 · MIXED TABLE','3 humans, 4 models convene. The judgment is made by a human, attributed, and reasoned in full.'],
+  ['audit','STEP 12 · LEDGER & PROPAGATE','The decision lands in the <b>Decision Ledger</b> with its complete trace, and propagation directives fan back out to every domain model. Replayable forever.'],
+];
+
+/* ================= RENDER ================= */
+const diagram = document.getElementById('diagram');
+const wires = document.getElementById('wires');
+const panel = document.getElementById('panel');
+const traceBar = document.getElementById('trace-bar');
+const NODE = {};
+
+PLANES.forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'plane'; el.style.setProperty('--pc', p.color);
+  el.innerHTML = `<div class="plane-label"><b>${p.label.split('·')[0].trim()}</b>${p.label.split('·')[1]}</div><div class="plane-side">${p.side}</div><div class="row" style="grid-template-columns:repeat(${p.cols},1fr)"></div>`;
+  const row = el.querySelector('.row');
+  p.nodes.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'node'; b.id = 'n-' + n.id;
+    b.innerHTML = `<div class="nm">${n.nm}</div><div class="ds">${n.ds}</div><div class="tg">${n.tg}</div>`;
+    b.onclick = () => select(n, p);
+    row.appendChild(b);
+    NODE[n.id] = { node: n, plane: p, el: b };
+  });
+  diagram.appendChild(el);
+});
+
+function select(n, p, fromTrace) {
+  if (!fromTrace) stopTrace();
+  Object.values(NODE).forEach(x => x.el.classList.remove('sel'));
+  NODE[n.id].el.classList.add('sel');
+  const d = n.detail;
+  panel.innerHTML = `
+    <div class="pk" style="color:${p.color}">${p.label}</div>
+    <h2>${n.nm}</h2>
+    <p class="desc">${d.role}</p>
+    <div class="psec"><div class="t">Responsibilities</div><ul>${d.resp.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+    <div class="psec"><div class="t">Representative stack</div><div class="stack-tags">${d.stack.map(s=>`<span>${s}</span>`).join('')}</div></div>
+    <div class="psec"><div class="t">Data flows</div>${d.flows.map(f=>`<div class="flowline"><span class="dir ${f[0]}">${f[0]==='in'?'← IN':'OUT →'}</span><span>${f[1]}</span></div>`).join('')}</div>`;
+}
+
+function defaultPanel() {
+  panel.innerHTML = `
+    <div class="pk" style="color:var(--amber)">REFERENCE ARCHITECTURE</div>
+    <h2>Five planes, one principle</h2>
+    <p class="desc">Truth moves up through the planes at machine speed; judgment moves back down at human speed. Everything in between is replayable, attributed, and auditable.</p>
+    <div class="psec"><div class="t">Reading the diagram</div><ul>
+      <li><b style="color:var(--green)">L1 Integration & Trust</b> — the customer's stack, identity, and the audit ledger</li>
+      <li><b style="color:var(--violet)">L2 Data</b> — the company as machine-readable world state</li>
+      <li><b style="color:var(--cyan)">L3 Domain Models</b> — four specialist chambers, each with a human companion</li>
+      <li><b style="color:var(--amber)">L4 Intelligence</b> — deliberation, constitution, personal intelligence</li>
+      <li><b>L5 Experience</b> — briefings, the Mixed Table, APIs</li></ul></div>
+    <div class="psec"><div class="t">Design tenets</div><ul>
+      <li>Event-sourced: any deliberation can be replayed against history</li>
+      <li>Escalate, never overrule: the constitution routes judgment, humans make it</li>
+      <li>PI data is the employee's; company data is the tenant's — enforced at the keystore</li>
+      <li>One audited gateway for every model call</li></ul></div>`;
+}
+
+/* ================= SIGNAL TRACE ================= */
+let traceTimer = null, traceIdx = 0;
+const traceBtn = document.getElementById('trace-btn');
+
+function startTrace() {
+  stopTrace();
+  traceIdx = 0;
+  Object.values(NODE).forEach(x => x.el.classList.add('dim'));
+  traceBtn.textContent = '■ Stop trace';
+  step();
+  function step() {
+    if (traceIdx >= TRACE.length) {
+      traceBar.innerHTML = `<div class="step-mono">TRACE COMPLETE</div><b>Signal → deliberation → constitution → human judgment → propagation.</b> 12 hops, every one of them ledgered. Click any component to inspect it.`;
+      Object.values(NODE).forEach(x => x.el.classList.remove('dim'));
+      traceBtn.textContent = '▶ Trace a signal through the stack';
+      traceTimer = null;
+      return;
+    }
+    const [id, label, text] = TRACE[traceIdx];
+    Object.values(NODE).forEach(x => x.el.classList.remove('lit'));
+    const t = NODE[id];
+    t.el.classList.remove('dim'); t.el.classList.add('lit');
+    t.el.scrollIntoView({ behavior:'smooth', block:'center' });
+    traceBar.style.display = 'block';
+    traceBar.innerHTML = `<div class="step-mono">${label} · ${traceIdx+1}/${TRACE.length}</div>${text}`;
+    select(t.node, t.plane, true);
+    traceIdx++;
+    traceTimer = setTimeout(step, 3400);
+  }
+}
+function stopTrace() {
+  if (traceTimer) clearTimeout(traceTimer);
+  traceTimer = null;
+  traceBtn.textContent = '▶ Trace a signal through the stack';
+  Object.values(NODE).forEach(x => x.el.classList.remove('lit','dim'));
+}
+traceBtn.onclick = () => traceTimer ? (stopTrace(), traceBar.style.display='none') : startTrace();
+document.getElementById('reset-btn').onclick = () => { stopTrace(); traceBar.style.display='none'; Object.values(NODE).forEach(x=>x.el.classList.remove('sel')); defaultPanel(); window.scrollTo({top:0,behavior:'smooth'}); };
+
+defaultPanel();
+</script>
+</body>
+</html>

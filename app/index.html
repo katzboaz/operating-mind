@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operating Mind — Northwind Robotics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<aside id="sidebar">
+  <a class="logo" href="../site/index.html" title="Back to operatingmind.ai"><span class="dot"></span>Operating&nbsp;Mind</a>
+  <div class="org mono">NORTHWIND ROBOTICS · 850 PPL</div>
+  <nav id="nav">
+    <button class="nav-item active" data-view="briefing"><span class="glyph">◐</span>Tuesday Morning<span class="badge" id="badge-briefing">3</span></button>
+    <button class="nav-item" data-view="domains"><span class="glyph">◈</span>Domain Models</button>
+    <button class="nav-item" data-view="deliberation"><span class="glyph">⇌</span>Deliberation<span class="badge live" id="badge-delib">LIVE</span></button>
+    <button class="nav-item" data-view="table"><span class="glyph">⊕</span>Mixed Table<span class="badge amber" id="badge-table" style="display:none">1</span></button>
+    <button class="nav-item" data-view="mind"><span class="glyph">§</span>Operating Mind</button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="pi-card">
+      <div class="mono pi-label">YOUR PERSONAL INTELLIGENCE</div>
+      <div class="pi-name">Dana Mor <span class="mono">· COO</span></div>
+      <div class="pi-meta mono">2,184 days of collaboration · portable</div>
+    </div>
+    <div class="sysline mono"><span class="pulse"></span><span id="sysline-text">4 MODELS DELIBERATING</span></div>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- views injected by app.js -->
+</main>
+
+<div id="toast-stack"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

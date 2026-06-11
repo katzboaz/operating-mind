@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operating Mind — The Organizational Intelligence OS</title>
+<meta name="description" content="Replace hierarchy's information-routing with a living intelligence layer. Domain Models, Personal Intelligence, and the Mixed Table — for mid-market and enterprise companies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070B12;
+  --ink-2:#0C1220;
+  --ink-3:#111A2C;
+  --line:rgba(232,228,216,.10);
+  --line-2:rgba(232,228,216,.18);
+  --paper:#E8E4D8;
+  --paper-dim:rgba(232,228,216,.62);
+  --paper-faint:rgba(232,228,216,.38);
+  --amber:#F5A524;
+  --cyan:#5BD0C8;
+  --rose:#E86A6A;
+  --serif:'Fraunces',serif;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Instrument Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+::selection{background:var(--amber);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid var(--line);
+  background:rgba(7,11,18,.82);backdrop-filter:blur(14px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+.logo .dot{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px var(--amber);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.nav-links{display:flex;gap:34px;font-size:13.5px;color:var(--paper-dim)}
+.nav-links a:hover{color:var(--paper)}
+.btn{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.04em;padding:11px 22px;border:1px solid var(--line-2);border-radius:2px;transition:all .25s;cursor:pointer}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn.solid{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:500}
+.btn.solid:hover{background:#ffbe4d;color:var(--ink)}
+/* HERO */
+.hero{position:relative;padding:190px 0 130px;overflow:hidden}
+.hero-grid{position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(ellipse 80% 70% at 50% 20%,black 30%,transparent 75%)}
+.hero-glow{position:absolute;top:-220px;left:50%;transform:translateX(-50%);width:900px;height:560px;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(245,165,36,.13),transparent 65%)}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:28px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:34px;height:1px;background:var(--amber)}
+h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,6.4vw,82px);line-height:1.04;letter-spacing:-.015em;max-width:15ch}
+h1 em{font-style:italic;font-weight:400;color:var(--amber)}
+.hero p.lede{margin-top:34px;max-width:560px;font-size:19px;color:var(--paper-dim);line-height:1.65}
+.hero-cta{margin-top:46px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.hero-note{font-family:var(--mono);font-size:12px;color:var(--paper-faint);margin-left:6px}
+.reveal{opacity:0;transform:translateY(22px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.32s}.d4{animation-delay:.46s}
+/* ticker */
+.ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;overflow:hidden;background:var(--ink-2)}
+.ticker-track{display:flex;gap:64px;white-space:nowrap;font-family:var(--mono);font-size:12.5px;color:var(--paper-faint);animation:scroll 38s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.ticker-track span b{color:var(--cyan);font-weight:500}
+.ticker-track span i{color:var(--amber);font-style:normal}
+/* SECTIONS */
+section{padding:120px 0;position:relative}
+.sec-label{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--paper-faint);margin-bottom:22px}
+.sec-label b{color:var(--amber);font-weight:500;margin-right:10px}
+h2{font-family:var(--serif);font-weight:300;font-size:clamp(32px,4vw,52px);line-height:1.12;letter-spacing:-.01em;max-width:20ch}
+h2 em{font-style:italic;color:var(--amber);font-weight:400}
+.prose{max-width:620px;color:var(--paper-dim);margin-top:26px;font-size:17.5px}
+.prose+.prose{margin-top:16px}
+/* PROBLEM — timeline */
+.timeline{margin-top:70px;border-left:1px solid var(--line-2);padding-left:0}
+.t-row{display:grid;grid-template-columns:160px 1fr;gap:30px;padding:26px 0 26px 36px;border-bottom:1px solid var(--line);position:relative}
+.t-row::before{content:"";position:absolute;left:-5px;top:36px;width:9px;height:9px;border-radius:50%;background:var(--ink);border:1.5px solid var(--paper-faint)}
+.t-row:last-child::before{background:var(--amber);border-color:var(--amber);box-shadow:0 0 14px var(--amber)}
+.t-year{font-family:var(--mono);font-size:13px;color:var(--amber);padding-top:3px}
+.t-row h3{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:6px}
+.t-row p{color:var(--paper-dim);font-size:15.5px;max-width:620px}
+.t-row.now{background:linear-gradient(90deg,rgba(245,165,36,.05),transparent 70%)}
+/* LAYERS diagram */
+.layers{margin-top:70px;display:flex;flex-direction:column;gap:14px;max-width:860px}
+.layer{border:1px solid var(--line-2);border-radius:3px;padding:26px 30px;display:grid;grid-template-columns:54px 220px 1fr;gap:24px;align-items:center;background:var(--ink-2);transition:all .3s;position:relative;overflow:hidden}
+.layer:hover{border-color:var(--amber);transform:translateX(8px)}
+.layer .num{font-family:var(--mono);font-size:13px;color:var(--paper-faint)}
+.layer h3{font-family:var(--serif);font-weight:400;font-size:22px}
+.layer p{font-size:14.5px;color:var(--paper-dim)}
+.layer[data-a="amber"]:hover{box-shadow:inset 3px 0 0 var(--amber)}
+.layer[data-a="cyan"]{border-color:rgba(91,208,200,.25)}
+.layer[data-a="cyan"]:hover{border-color:var(--cyan);box-shadow:inset 3px 0 0 var(--cyan)}
+/* MODULES grid */
+.modgrid{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.mod{background:var(--ink);padding:38px 32px;transition:background .3s;position:relative}
+.mod:hover{background:var(--ink-3)}
+.mod .mglyph{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:22px;display:block}
+.mod h3{font-family:var(--serif);font-weight:400;font-size:22px;margin-bottom:12px}
+.mod h3 span{color:var(--amber)}
+.mod p{font-size:14.5px;color:var(--paper-dim)}
+.mod .src{margin-top:20px;font-family:var(--mono);font-size:11px;color:var(--paper-faint);letter-spacing:.04em}
+/* DELIBERATION preview strip */
+.delib{margin-top:70px;border:1px solid var(--line-2);border-radius:4px;background:var(--ink-2);padding:34px;max-width:880px;font-family:var(--mono);font-size:13.5px;line-height:1.9}
+.delib .dl{display:flex;gap:16px;padding:9px 0;border-bottom:1px dashed var(--line);opacity:0;animation:rise .6s forwards}
+.delib .dl:nth-child(1){animation-delay:.1s}.delib .dl:nth-child(2){animation-delay:.9s}.delib .dl:nth-child(3){animation-delay:1.7s}.delib .dl:nth-child(4){animation-delay:2.5s}.delib .dl:nth-child(5){animation-delay:3.4s}
+.delib .who{flex:0 0 150px;letter-spacing:.04em}
+.delib .who.rev{color:var(--cyan)}.delib .who.cust{color:#9D8CFF}.delib .who.prod{color:#7FC97F}.delib .who.om{color:var(--amber)}
+.delib .msg{color:var(--paper-dim)}
+.delib .msg b{color:var(--paper);font-weight:500}
+.delib .esc{border:1px solid var(--amber);border-radius:2px;padding:14px 18px;margin-top:18px;color:var(--amber);opacity:0;animation:rise .6s 4.3s forwards;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+/* MIGRATION steps */
+.steps{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:step}
+.step{border-top:1px solid var(--line-2);padding-top:26px;counter-increment:step;position:relative}
+.step::before{content:counter(step,decimal-leading-zero);font-family:var(--mono);font-size:13px;color:var(--amber);display:block;margin-bottom:16px}
+.step h3{font-family:var(--serif);font-weight:400;font-size:21px;margin-bottom:10px}
+.step p{font-size:14.5px;color:var(--paper-dim)}
+/* PRICING */
+.plans{margin-top:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.plan{border:1px solid var(--line-2);border-radius:4px;padding:38px 32px;background:var(--ink-2);display:flex;flex-direction:column;transition:all .3s}
+.plan:hover{transform:translateY(-6px)}
+.plan.hi{border-color:var(--amber);background:linear-gradient(180deg,rgba(245,165,36,.07),var(--ink-2) 45%)}
+.plan .pname{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--paper-faint);margin-bottom:18px}
+.plan.hi .pname{color:var(--amber)}
+.plan .price{font-family:var(--serif);font-weight:300;font-size:42px;margin-bottom:4px}
+.plan .per{font-size:13px;color:var(--paper-faint);margin-bottom:28px}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:12px;font-size:14.5px;color:var(--paper-dim);margin-bottom:34px;flex:1}
+.plan li::before{content:"—";color:var(--amber);margin-right:10px}
+/* FAQ */
+.faq{margin-top:60px;max-width:760px}
+details{border-bottom:1px solid var(--line);padding:24px 0}
+summary{cursor:pointer;font-family:var(--serif);font-size:20px;font-weight:400;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px}
+summary::after{content:"+";font-family:var(--mono);color:var(--amber);font-size:20px;transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin-top:16px;color:var(--paper-dim);font-size:15.5px;max-width:640px}
+/* CTA */
+.cta{background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:130px 0}
+.cta h2{margin:0 auto 30px}
+footer{padding:54px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;color:var(--paper-faint);font-size:13px}
+footer .mono{font-size:11.5px}
+@media(max-width:880px){
+  .nav-links{display:none}
+  .modgrid,.steps,.plans{grid-template-columns:1fr}
+  .layer{grid-template-columns:40px 1fr;}
+  .layer p{grid-column:2}
+  .t-row{grid-template-columns:1fr;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><span class="dot"></span>Operating&nbsp;Mind</a>
+    <div class="nav-links">
+      <a href="#problem">Why now</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#modules">Platform</a>
+      <a href="#migration">Migration</a>
+      <a href="#pricing">Pricing</a>
+      <a href="../architecture/index.html">Tech architecture</a>
+    </div>
+    <a class="btn solid" href="../app/index.html">Launch live demo →</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="wrap">
+    <div class="kicker reveal d1">The Organizational Intelligence OS</div>
+    <h1 class="reveal d2">Your org chart was built to route information. <em>Retire it.</em></h1>
+    <p class="lede reveal d3">For 2,000 years, hierarchy existed because nothing else could move knowledge through an organization. Operating Mind replaces that routing function with living Domain Models, a constitutional intelligence layer, and meetings that convene themselves — so your people do the one thing machines can't: judgment.</p>
+    <div class="hero-cta reveal d4">
+      <a class="btn solid" href="../app/index.html">Launch live demo →</a>
+      <a class="btn" href="#architecture">Read the architecture</a>
+      <span class="hero-note">No deck. The product is the pitch.</span>
+    </div>
+  </div>
+</header>
+
+<div class="ticker">
+  <div class="ticker-track">
+    <span><b>REVENUE·MODEL</b> pipeline velocity −18% WoW in EMEA mid-market — hypothesis forming</span>
+    <span><b>CUSTOMER·MODEL</b> challenge accepted: churn cohort overlaps 71% with delayed onboarding</span>
+    <span><b>PRODUCT·MODEL</b> telemetry: activation step 3 drop-off correlates r=.82</span>
+    <span><i>OPERATING·MIND</i> conflict exceeds constitutional threshold — convening Mixed Table</span>
+    <span><b>PEOPLE·MODEL</b> CS team load at 94% capacity — flagged to deliberation</span>
+    <span><b>REVENUE·MODEL</b> pipeline velocity −18% WoW in EMEA mid-market — hypothesis forming</span>
+    <span><b>CUSTOMER·MODEL</b> challenge accepted: churn cohort overlaps 71% with delayed onboarding</span>
+    <span><b>PRODUCT·MODEL</b> telemetry: activation step 3 drop-off correlates r=.82</span>
+    <span><i>OPERATING·MIND</i> conflict exceeds constitutional threshold — convening Mixed Table</span>
+    <span><b>PEOPLE·MODEL</b> CS team load at 94% capacity — flagged to deliberation</span>
+  </div>
+</div>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-label"><b>01</b>Why now</div>
+    <h2>Every layer of management is a tax on information.</h2>
+    <p class="prose">The Roman army invented span of control. Prussia invented the general staff. Railroads gave us the org chart. Each solved the same problem: humans can only coordinate so many other humans. The cost was always the same — more layers, slower truth.</p>
+    <p class="prose">Spotify squads, Holacracy, flat structures — every modern experiment reverted, because nothing existed that could route information better than hierarchy. Now something does.</p>
+    <div class="timeline">
+      <div class="t-row"><div class="t-year">~100 BCE</div><div><h3>Nested hierarchy</h3><p>The Roman army formalizes span of control: 3–8 reports per leader. Coordination across distance becomes possible — at the cost of layers.</p></div></div>
+      <div class="t-row"><div class="t-year">1806</div><div><h3>The general staff</h3><p>Prussia invents dedicated planners and information routers. Middle management is born.</p></div></div>
+      <div class="t-row"><div class="t-year">1850s</div><div><h3>The org chart</h3><p>American railroads commercialize military structure. McCallum draws the first org chart. It still runs your company.</p></div></div>
+      <div class="t-row"><div class="t-year">2010s</div><div><h3>The failed rebellions</h3><p>Squads, Holacracy, flatness. All reverted. The routing problem was never solved — only restyled.</p></div></div>
+      <div class="t-row now"><div class="t-year">Now</div><div><h3>The inversion</h3><p>Intelligence moves into the system. People move to the edge — where taste, intuition, and ethical judgment live. The hierarchy's last job is over.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" style="background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-label"><b>02</b>Architecture</div>
+    <h2>Not one world model. <em>A mind with chambers.</em></h2>
+    <p class="prose">A single unified world model becomes a monolith — a bottleneck that dilutes insight across domains that move at different speeds. Operating Mind decomposes intelligence the way great engineering decomposes software: specialized domains, deliberating continuously, governed by a constitution.</p>
+    <div class="layers">
+      <div class="layer" data-a="cyan"><span class="num">L4</span><h3>Personal Intelligence</h3><p>A portable, compounding model of how each employee thinks, decides, and communicates. It travels with the person — not the platform. Your people stop starting from zero.</p></div>
+      <div class="layer" data-a="cyan"><span class="num">L3</span><h3>Domain Models</h3><p>Revenue. Product. Customers. People. Each maintains continuous, specialized intelligence on its own signals, paired with a human companion who supplies judgment and taste.</p></div>
+      <div class="layer" data-a="amber"><span class="num">L2</span><h3>The Operating Mind</h3><p>The constitutional layer. Holds goals, values, and strategic priorities. Enforces coherence without controlling domains. Escalates only what genuinely requires human judgment.</p></div>
+      <div class="layer" data-a="amber"><span class="num">L1</span><h3>Capabilities & Connectors</h3><p>Atomic primitives wired into your existing stack — CRM, telemetry, HRIS, finance. When the intelligence layer can't compose a solution, that failure is your roadmap.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="modules">
+  <div class="wrap">
+    <div class="sec-label"><b>03</b>Platform</div>
+    <h2>Six modules. One operating system for how your company thinks.</h2>
+    <div class="modgrid">
+      <div class="mod"><span class="mglyph">◈ MODULE/DOMAINS</span><h3>Domain Models</h3><p>Living models of Revenue, Product, Customers, and People — continuously fed by your systems, each fluent in its own signals and pace.</p><div class="src">FROM: "FROM WORLD MODEL TO DOMAIN INTELLIGENCE"</div></div>
+      <div class="mod"><span class="mglyph">◈ MODULE/DELIBERATION</span><h3>Deliberation <span>Engine</span></h3><p>Models challenge, stress-test, and refine each other's hypotheses — a leadership team's debate, running continuously, at machine speed.</p><div class="src">INTER-MODEL DELIBERATION</div></div>
+      <div class="mod"><span class="mglyph">◈ MODULE/CONSTITUTION</span><h3>The Operating Mind</h3><p>Your goals, values, and priorities — encoded. It surfaces conflicts no domain can see alone and decides what deserves human attention.</p><div class="src">THE CONSTITUTIONAL LAYER</div></div>
+      <div class="mod"><span class="mglyph">◈ MODULE/TABLE</span><h3>The Mixed <span>Table</span></h3><p>When deliberation hits the limits of analysis, a meeting convenes itself — humans and intelligences at one table, each with a personalized Context Package.</p><div class="src">FROM: "WHERE INTELLIGENCE COLLABORATES"</div></div>
+      <div class="mod"><span class="mglyph">◈ MODULE/PERSONAL</span><h3>Personal Intelligence</h3><p>Every employee gets a compounding collaborator that knows how they think. Tuesday morning starts pre-synthesized, not from an empty inbox.</p><div class="src">FROM: "THE INTELLIGENCE YOU BRING TO WORK"</div></div>
+      <div class="mod"><span class="mglyph">◈ MODULE/MIGRATION</span><h3>Maturity & Migration</h3><p>A Hierarchy-to-Intelligence readiness score, connector catalog, and staged rollout — from your current Slack-Jira-BI sprawl to a thinking organization.</p><div class="src">FROM: "FROM HIERARCHY TO INTELLIGENCE"</div></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-label"><b>04</b>The moment it clicks</div>
+    <h2>Watch your company <em>argue with itself</em> — productively.</h2>
+    <p class="prose">This is a live trace from the demo environment. Four domain models detect, debate, and escalate a pipeline anomaly — before any human has opened a dashboard.</p>
+    <div class="delib">
+      <div class="dl"><span class="who rev">REVENUE·MODEL</span><span class="msg">Pipeline velocity in EMEA mid-market is down <b>18% WoW</b>. Initial hypothesis: seasonal.</span></div>
+      <div class="dl"><span class="who cust">CUSTOMER·MODEL</span><span class="msg">Challenge. The slowdown cohort overlaps <b>71%</b> with accounts that hit onboarding delays in Q1. Not seasonal.</span></div>
+      <div class="dl"><span class="who prod">PRODUCT·MODEL</span><span class="msg">Supporting evidence: activation step 3 drop-off correlates at <b>r = .82</b> with the same cohort.</span></div>
+      <div class="dl"><span class="who rev">REVENUE·MODEL</span><span class="msg">Hypothesis revised. This is an experience defect surfacing as a sales metric. <b>Pricing response would be the wrong fix.</b></span></div>
+      <div class="dl"><span class="who om">OPERATING·MIND</span><span class="msg">Trade-off between Q3 revenue target and onboarding rebuild exceeds constitutional threshold. <b>Human judgment required.</b></span></div>
+      <div class="esc"><span>⊕ MIXED TABLE CONVENED — 3 humans, 4 models. Context Packages generated.</span><a class="btn" href="../app/index.html" style="border-color:var(--amber)">See it live →</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="migration">
+  <div class="wrap">
+    <div class="sec-label"><b>05</b>Migration</div>
+    <h2>You don't fire the org chart on day one. You make it obsolete.</h2>
+    <p class="prose">Operating Mind is built for companies of 200–20,000 people running on the standard stack — CRM, ticketing, BI, HRIS, weekly status meetings. The migration is staged, measurable, and reversible at every step.</p>
+    <div class="steps">
+      <div class="step"><h3>Connect & observe</h3><p>Connectors ingest your existing systems read-only. The first Domain Model (we recommend Revenue) shadows your leadership meetings for 30 days and shows you what it would have caught.</p></div>
+      <div class="step"><h3>Deliberate & brief</h3><p>Add the remaining domains. Inter-model deliberation goes live; every leader starts receiving Tuesday-morning briefings and per-meeting Context Packages. Status meetings begin dissolving.</p></div>
+      <div class="step"><h3>Invert</h3><p>Encode your constitution into the Operating Mind. DRIs and player-coaches replace routing managers. The roadmap starts emerging from customer reality — not hypothesis decks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="sec-label"><b>06</b>Pricing</div>
+    <h2>Priced like infrastructure. Because it is.</h2>
+    <div class="plans">
+      <div class="plan">
+        <div class="pname">Observe</div>
+        <div class="price">$4,000</div><div class="per">per month · up to 500 employees</div>
+        <ul><li>1 Domain Model (Revenue)</li><li>Read-only connectors (CRM, BI)</li><li>Weekly intelligence digest</li><li>Shadow-mode meeting analysis</li><li>Hierarchy→Intelligence readiness score</li></ul>
+        <a class="btn" href="../app/index.html">Start in shadow mode</a>
+      </div>
+      <div class="plan hi">
+        <div class="pname">Deliberate</div>
+        <div class="price">$12,000</div><div class="per">per month · up to 2,500 employees</div>
+        <ul><li>All four Domain Models</li><li>Live Deliberation Engine</li><li>Mixed Table with Context Packages</li><li>Personal Intelligence for every employee</li><li>Operating Mind constitutional layer</li><li>SOC 2 Type II, SSO/SCIM</li></ul>
+        <a class="btn solid" href="../app/index.html">Launch live demo →</a>
+      </div>
+      <div class="plan">
+        <div class="pname">Invert</div>
+        <div class="price">Custom</div><div class="per">enterprise · 2,500+ employees</div>
+        <ul><li>Custom domain architecture</li><li>Constitution co-design program</li><li>Private deployment / VPC</li><li>Portable Personal Intelligence export</li><li>Dedicated migration architects</li></ul>
+        <a class="btn" href="mailto:hello@operatingmind.ai">Talk to an architect</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label"><b>07</b>Questions</div>
+    <h2>The questions every board asks.</h2>
+    <div class="faq">
+      <details open><summary>Is this another AI chatbot for the enterprise?</summary><p>No. A chatbot waits to be asked. Operating Mind maintains continuous intelligence — domain models that watch your company's reality, argue with each other about what it means, and interrupt humans only when judgment is genuinely required.</p></details>
+      <details><summary>What happens to our managers?</summary><p>The routing function of management disappears; the human function deepens. Managers become player-coaches and DRIs — owning outcomes and developing people instead of forwarding information up and down a chart.</p></details>
+      <details><summary>Who owns the Personal Intelligence — us or the employee?</summary><p>The employee. It's their accumulated professional capital. On the Invert tier, Personal Intelligence is exportable — it travels with the person, the way expertise and reputation always have. Company data never leaves with it.</p></details>
+      <details><summary>What does the Operating Mind do when models disagree?</summary><p>Disagreement is the feature. The constitutional layer scores conflicts against your encoded goals and values; below threshold, models resolve analytically. Above threshold, it convenes a Mixed Table — because that disagreement is precisely where human judgment belongs.</p></details>
+      <details><summary>How do we know it's working?</summary><p>Three numbers: meetings that no longer need to happen, decisions made closer to the edge, and time-to-detection on cross-domain anomalies. The demo shows all three on a simulated company. Your shadow-mode pilot shows them on yours.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <div class="sec-label" style="justify-content:center;display:flex"><b>08</b>See it think</div>
+    <h2 style="max-width:18ch;margin-left:auto;margin-right:auto">The demo company is having a bad Tuesday. <em>Go watch it think.</em></h2>
+    <a class="btn solid" href="../app/index.html" style="font-size:14px;padding:15px 34px">Launch the live demo →</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;width:100%">
+    <span class="logo" style="font-size:16px"><span class="dot"></span>Operating Mind</span>
+    <span class="mono">BUILT ON IDEAS FROM BLOCK'S "FROM HIERARCHY TO INTELLIGENCE" & BOAZ KATZ'S WORLD-MODEL ESSAYS</span>
+    <span>© 2026 Operating Mind, Inc.</span>
+  </div>
+</footer>
+
+</body>
+</html>

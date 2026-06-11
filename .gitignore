@@ -1,0 +1,7 @@
+# confidential — never publish
+deck/
+
+# local tooling & state
+.claude/
+PROJECT_STATE.md
+.DS_Store
